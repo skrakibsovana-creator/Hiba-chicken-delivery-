@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#d71920"><meta name="description" content="Hiba Chicken Delivery">
+<link rel="manifest" href="manifest.json">
+<title>Hiba Chicken Delivery</title>
+<style>
+:root{--red:#d71920;--orange:#ff7a00;--green:#128c4b;--bg:#f6f7f9;--dark:#171717}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#171717;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:linear-gradient(135deg,var(--red),var(--orange));color:#fff;padding:18px 16px 24px;border-radius:0 0 26px 26px;position:sticky;top:0;z-index:5}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:950;font-size:23px}.sub{opacity:.95;font-size:13px}.iconbtn{background:#ffffff25;color:#fff;border:1px solid #ffffff55;border-radius:12px;padding:9px 11px}
+.search{margin-top:14px;background:#fff;color:#777;border-radius:13px;padding:11px 13px}.wrap{max-width:760px;margin:auto;padding:14px 14px 100px}
+.tabs{display:flex;gap:8px;overflow:auto;margin:4px 0 14px}.tab{border:0;background:#fff;padding:10px 14px;border-radius:999px;font-weight:800;white-space:nowrap}.tab.active{background:var(--dark);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:#fff;border-radius:18px;padding:11px;box-shadow:0 3px 14px #0000000d}.pic{height:112px;border-radius:14px;display:grid;place-items:center;font-size:58px;background:linear-gradient(135deg,#fff1e6,#ffe0cc)}
+.name{font-weight:850;margin-top:9px}.unit{font-size:12px;color:#777}.price{font-weight:950;color:var(--red);margin:5px 0 9px}.add,.primary{width:100%;background:var(--red);color:#fff;border:0;border-radius:11px;padding:11px;font-weight:850}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.info div{background:#fff;border-radius:15px;padding:12px;font-size:13px}.info b{display:block;font-size:15px;margin-bottom:3px}
+.cartbar{position:fixed;bottom:12px;left:12px;right:12px;max-width:736px;margin:auto;background:#171717;color:#fff;border-radius:17px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 30px #0004;z-index:10}.cartbar button{background:#ffd21c;color:#111;border:0;border-radius:11px;padding:10px 14px;font-weight:900}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:20}.sheet{width:100%;max-width:760px;max-height:92vh;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:18px}.head{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:#eee;border-radius:10px;padding:8px 11px}
+input,textarea,select{width:100%;border:1px solid #ddd;border-radius:11px;padding:12px;margin:6px 0 11px;font:inherit}label{font-size:13px;font-weight:800}.row{display:flex;gap:9px}.row>*{flex:1}
+.total{font-size:20px;font-weight:950;margin:12px 0}.success{background:#e9f8ef;color:#126b3a;padding:12px;border-radius:13px;margin:10px 0}.danger{background:#fff0f0;color:#a00;padding:10px;border-radius:10px}.small{font-size:12px;color:#777}
+.admin{display:none}.admin .card{margin-bottom:10px}.orderrow{background:#fff;border-radius:14px;padding:12px;margin:8px 0;border-left:4px solid var(--red)}
+.status{border:0;border-radius:10px;padding:8px;font-weight:800}.muted{color:#777}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><div class="brand">🍗 HIBA CHICKEN</div><div class="sub">Fresh • Clean • Fast Delivery</div></div><button class="iconbtn" onclick="openSettings()">⚙️</button></div>
+ <div class="search">🔎 <input id="search" style="border:0;margin:0;padding:0;outline:0" placeholder="মুরগি বা পণ্য খুঁজুন..." oninput="renderProducts()"></div>
+</header>
+
+<main class="wrap" id="shop">
+ <div class="info"><div><b>🚴 দ্রুত ডেলিভারি</b>আপনার এলাকায়</div><div><b>🧼 পরিষ্কার কাটিং</b>হাইজেনিক প্রসেসিং</div></div>
+ <div class="tabs" id="tabs"></div>
+ <div class="grid" id="products"></div>
+</main>
+
+<main class="wrap admin" id="admin">
+ <h2>⚙️ Admin Dashboard</h2>
+ <div class="card"><b>আজকের অর্ডার</b><div id="stats" style="font-size:24px;font-weight:900;margin-top:6px"></div></div>
+ <button class="primary" onclick="openAddProduct()">+ নতুন পণ্য</button>
+ <div id="adminOrders"></div>
+</main>
+
+<div class="cartbar"><div><b>🛒 কার্ট</b><div class="small" id="cartInfo">কোনো পণ্য নেই</div></div><button onclick="openCart()">অর্ডার করুন</button></div>
+
+<div class="modal" id="cartModal"><div class="sheet"><div class="head"><h2>আপনার অর্ডার</h2><button class="close" onclick="closeModal('cartModal')">✕</button></div><div id="cartItems"></div><div id="totals"></div>
+<label>নাম</label><input id="custName" placeholder="আপনার নাম">
+<label>মোবাইল</label><input id="custPhone" inputmode="tel" placeholder="01XXXXXXXXX">
+<label>ডেলিভারি ঠিকানা</label><textarea id="custAddress" rows="3" placeholder="বাড়ি/দোকানের ঠিকানা"></textarea>
+<label>পেমেন্ট</label><select id="payment"><option>Cash on Delivery</option><option>UPI / Online Payment</option></select>
+<label>নোট</label><input id="note" placeholder="যেমন: পরিষ্কার করে কাটবেন">
+<button class="primary" onclick="placeOrder()">WhatsApp-এ অর্ডার পাঠান</button>
+<p class="small">অর্ডার পাঠানোর পর দোকানের WhatsApp-এ যোগাযোগ হবে।</p></div></div>
+
+<div class="modal" id="settingsModal"><div class="sheet"><div class="head"><h2>দোকানের সেটিংস</h2><button class="close" onclick="closeModal('settingsModal')">✕</button></div>
+<label>দোকানের WhatsApp নম্বর (দেশের কোডসহ)</label><input id="setWhatsApp" placeholder="9198XXXXXXXX">
+<label>UPI ID (ঐচ্ছিক)</label><input id="setUpi" placeholder="shop@upi">
+<label>ডেলিভারি চার্জ ₹</label><input id="setDelivery" type="number">
+<label>ফ্রি ডেলিভারি অর্ডার ₹</label><input id="setFree" type="number">
+<label>Admin PIN</label><input id="setPin" type="password" placeholder="নিজের PIN সেট করুন">
+<button class="primary" onclick="saveSettings()">সেভ করুন</button>
+<hr><button class="primary" style="background:#333" onclick="adminLogin()">Admin Dashboard</button>
+<p class="small">প্রথমবার অ্যাডমিন PIN সেট করে রাখুন।</p></div></div>
+
+<div class="modal" id="productModal"><div class="sheet"><div class="head"><h2>নতুন পণ্য</h2><button class="close" onclick="closeModal('productModal')">✕</button></div>
+<label>পণ্যের নাম</label><input id="pName"><label>দাম ₹</label><input id="pPrice" type="number"><label>ইউনিট</label><input id="pUnit" value="প্রতি কেজি"><label>ইমোজি</label><input id="pEmoji" value="🍗"><button class="primary" onclick="saveProduct()">পণ্য যোগ করুন</button></div></div>
+
+<script>
+const defaultProducts=[
+{id:1,name:"ব্রয়লার মুরগি",price:190,unit:"প্রতি কেজি",emoji:"🐔",cat:"মুরগি"},
+{id:2,name:"মুরগির লেগ পিস",price:240,unit:"প্রতি কেজি",emoji:"🍗",cat:"চিকেন কাট"},
+{id:3,name:"মুরগির বুকের মাংস",price:280,unit:"প্রতি কেজি",emoji:"🥩",cat:"চিকেন কাট"},
+{id:4,name:"মুরগির উইংস",price:230,unit:"প্রতি কেজি",emoji:"🍗",cat:"চিকেন কাট"},
+{id:5,name:"মুরগির কলিজা",price:220,unit:"প্রতি কেজি",emoji:"🥘",cat:"চিকেন কাট"},
+{id:6,name:"মুরগির গিজার্ড",price:230,unit:"প্রতি কেজি",emoji:"🍲",cat:"চিকেন কাট"}
+];
+let products=JSON.parse(localStorage.getItem("hiba_products")||"null")||defaultProducts;
+let cart=JSON.parse(localStorage.getItem("hiba_cart")||"{}");
+let orders=JSON.parse(localStorage.getItem("hiba_orders")||"[]");
+let settings=JSON.parse(localStorage.getItem("hiba_settings")||"null")||{whatsapp:"",upi:"",delivery:30,free:500,pin:"1234"};
+let cat="সব";
+
+function money(n){return "₹"+Number(n).toFixed(0)}
+function saveAll(){localStorage.setItem("hiba_products",JSON.stringify(products));localStorage.setItem("hiba_cart",JSON.stringify(cart));localStorage.setItem("hiba_orders",JSON.stringify(orders));localStorage.setItem("hiba_settings",JSON.stringify(settings))}
+function renderTabs(){let cats=["সব",...new Set(products.map(p=>p.cat))];document.getElementById("tabs").innerHTML=cats.map(c=>`<button class="tab ${c===cat?"active":""}" onclick="cat='${c}';renderTabs();renderProducts()">${c}</button>`).join("")}
+function renderProducts(){
+ let q=document.getElementById("search").value.toLowerCase();
+ let list=products.filter(p=>(cat==="সব"||p.cat===cat)&&p.name.toLowerCase().includes(q));
+ document.getElementById("products").innerHTML=list.map(p=>`<div class="card"><div class="pic">${p.emoji}</div><div class="name">${p.name}</div><div class="unit">${p.unit}</div><div class="price">${money(p.price)}</div><button class="add" onclick="add(${p.id})">+ কার্টে যোগ করুন</button></div>`).join("")||"<div class='muted'>কোনো পণ্য পাওয়া যায়নি।</div>";
+}
+function add(id){cart[id]=(cart[id]||0)+1;saveAll();updateCart()}
+function updateCart(){let n=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById("cartInfo").textContent=n?`${n}টি পণ্য`:"কোনো পণ্য নেই"}
+function openCart(){
+ if(!Object.keys(cart).length){alert("আগে একটি পণ্য কার্টে যোগ করুন।");return}
+ let subtotal=0,html="";
+ for(const [id,q] of Object.entries(cart)){let p=products.find(x=>x.id==id);if(!p)continue;let s=p.price*q;subtotal+=s;html+=`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:10px 0"><div><b>${p.name}</b><br><small>${q} × ${money(p.price)}</small></div><div><b>${money(s)}</b><br><button onclick="changeQty(${id},-1)">−</button> <button onclick="changeQty(${id},1)">+</button></div></div>`}
+ let fee=subtotal>=Number(settings.free)?0:Number(settings.delivery),total=subtotal+fee;
+ document.getElementById("cartItems").innerHTML=html;
+ document.getElementById("totals").innerHTML=`<div style="margin-top:12px">পণ্যের মূল্য: <b>${money(subtotal)}</b><br>ডেলিভারি: <b>${fee?money(fee):"ফ্রি"}</b><div class="total">মোট: ${money(total)}</div></div>`;
+ document.getElementById("cartModal").style.display="flex"
+}
+function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];saveAll();updateCart();if(Object.keys(cart).length)openCart();else closeModal("cartModal")}
+function closeModal(id){document.getElementById(id).style.display="none"}
+function placeOrder(){
+ let name=custName.value.trim(),phone=custPhone.value.trim(),address=custAddress.value.trim();
+ if(!name||!phone||!address)return alert("নাম, মোবাইল ও ঠিকানা পূরণ করুন।");
+ if(!settings.whatsapp)return alert("আগে সেটিংসে দোকানের WhatsApp নম্বর দিন।");
+ let subtotal=0,lines=["🍗 HIBA CHICKEN DELIVERY","নতুন অর্ডার"];
+ for(const [id,q] of Object.entries(cart)){let p=products.find(x=>x.id==id);let s=p.price*q;subtotal+=s;lines.push(`${p.name}: ${q} × ${money(p.price)}`)}
+ let fee=subtotal>=Number(settings.free)?0:Number(settings.delivery),total=subtotal+fee;
+ let oid="HIBA-"+Date.now().toString().slice(-7);
+ orders.unshift({id:oid,date:new Date().toLocaleString("bn-IN"),name,phone,address,payment:payment.value,note:note.value,items:{...cart},subtotal,fee,total,status:"নতুন"});
+ saveAll();
+ lines.push(`পণ্যের মূল্য: ${money(subtotal)}`,`ডেলিভারি: ${fee?money(fee):"ফ্রি"}`,`মোট: ${money(total)}`,`অর্ডার: ${oid}`,`নাম: ${name}`,`মোবাইল: ${phone}`,`ঠিকানা: ${address}`,`পেমেন্ট: ${payment.value}`,`নোট: ${note.value}`);
+ window.open("https://wa.me/"+settings.whatsapp+"?text="+encodeURIComponent(lines.join("\\n")),"_blank");
+ cart={};saveAll();updateCart();closeModal("cartModal");alert("অর্ডার তৈরি হয়েছে: "+oid);
+}
+function openSettings(){setWhatsApp.value=settings.whatsapp;setUpi.value=settings.upi;setDelivery.value=settings.delivery;setFree.value=settings.free;setPin.value="";document.getElementById("settingsModal").style.display="flex"}
+function saveSettings(){settings.whatsapp=setWhatsApp.value.replace(/\\D/g,"");settings.upi=setUpi.value.trim();settings.delivery=Number(setDelivery.value)||0;settings.free=Number(setFree.value)||0;if(setPin.value)settings.pin=setPin.value;saveAll();closeModal("settingsModal");alert("সেটিংস সেভ হয়েছে।")}
+function adminLogin(){let pin=prompt("Admin PIN দিন");if(pin!==settings.pin)return alert("ভুল PIN");closeModal("settingsModal");document.getElementById("shop").style.display="none";document.getElementById("admin").style.display="block";renderAdmin()}
+function renderAdmin(){
+ document.getElementById("stats").textContent=orders.length+"টি মোট অর্ডার";
+ document.getElementById("adminOrders").innerHTML=orders.slice(0,30).map(o=>`<div class="orderrow"><b>${o.id}</b> · ${o.date}<br>${o.name} · ${o.phone}<br><span class="muted">${o.address}</span><br><b>${money(o.total)}</b> · <select class="status" onchange="setStatus('${o.id}',this.value)">${["নতুন","কনফার্মড","রান্না/কাটিং","ডেলিভারিতে","ডেলিভার্ড","বাতিল"].map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select></div>`).join("")||"<p class='muted'>এখনও কোনো অর্ডার নেই।</p>";
+}
+function setStatus(id,s){let o=orders.find(x=>x.id===id);if(o)o.status=s;saveAll();renderAdmin()}
+function openAddProduct(){document.getElementById("productModal").style.display="flex"}
+function saveProduct(){let p={id:Date.now(),name:pName.value.trim(),price:Number(pPrice.value),unit:pUnit.value.trim()||"প্রতি কেজি",emoji:pEmoji.value||"🍗",cat:"নতুন"};if(!p.name||!p.price)return alert("নাম ও দাম দিন");products.push(p);saveAll();closeModal("productModal");renderTabs();renderProducts();pName.value="";pPrice.value=""}
+renderTabs();renderProducts();updateCart();
+</script>
+</body></html>
